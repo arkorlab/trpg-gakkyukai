@@ -3,9 +3,10 @@ import type { ThemeWithCounts, ThemesTab } from "@/lib/queries";
 import { PROMOTION_MIN_PARTICIPANTS, THEMES_PAGE_SIZE } from "@/lib/config";
 import { tagListUrl } from "@/lib/themes-urls";
 import { ThemeInfiniteList } from "@/components/ThemeInfiniteList";
+import { TagFilterButton } from "@/components/TagFilterButton";
 
 // テーマ一覧の見た目をタブ・タグ・検索のページで共有する(サーバーコンポーネント)。
-// 一覧ページは ISR(新着・人気・タグ)と動的(検索・個人タブ)に分かれており、
+// 一覧ページは ISR(新着・人気)と動的(タグ絞り込み・検索・個人タブ)に分かれており、
 // 各 page.tsx はデータの取り方だけを持ち、描画はここに集める。
 // URL の設計は lib/themes-urls.ts を参照
 
@@ -62,7 +63,8 @@ export function ThemesView({
         </form>
 
         {/* タグ絞り込み: 複数選択可(チップの再クリックで解除)。
-            「いずれか(OR)/すべて(かつ)」はトグルで切り替える */}
+            「いずれか(OR)/すべて(かつ)」はトグルで切り替える。
+            絞り込み先はリンクにしない(TagFilterButton 参照) */}
         {/* 「タグで絞り込み」の行の右端に「ランダムに開く」を重ねて置く。
             リンクは絶対配置なので、絞り込みを開いたときのタグ一覧は全幅を使える
             (横並びにするとチップの折り返し幅が狭まりパネルが縦に伸びる)。
@@ -90,10 +92,8 @@ export function ThemesView({
                     ? selectedTags.filter((t) => t !== tag)
                     : [...selectedTags, tag];
                   return (
-                    <Link
+                    <TagFilterButton
                       key={tag}
-                      prefetch={false}
-                      rel="nofollow"
                       href={tagListUrl(next, tagMode)}
                       className={`rounded-full border px-2.5 py-0.5 text-xs transition ${
                         active
@@ -102,7 +102,7 @@ export function ThemesView({
                       }`}
                     >
                       {tag}
-                    </Link>
+                    </TagFilterButton>
                   );
                 })}
               </div>
@@ -110,10 +110,8 @@ export function ThemesView({
               <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-stone-600">
                 <span className="shrink-0">複数タグの条件:</span>
                 {(["or", "and"] as const).map((m) => (
-                  <Link
+                  <TagFilterButton
                     key={m}
-                    prefetch={false}
-                    rel="nofollow"
                     href={tagListUrl(selectedTags, m)}
                     className={`whitespace-nowrap rounded-md border px-2 py-0.5 transition ${
                       tagMode === m
@@ -122,7 +120,7 @@ export function ThemesView({
                     }`}
                   >
                     {m === "or" ? "いずれかを含む" : "すべて含む"}
-                  </Link>
+                  </TagFilterButton>
                 ))}
               </p>
             </details>
